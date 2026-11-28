@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "phase=0": {
+      "model": "infinite_bone_meal:block/infinite_compressor"
+    },
+    "phase=1": {
+      "model": "infinite_bone_meal:block/infinite_compressor_working"
+    },
+    "phase=2": {
+      "model": "infinite_bone_meal:block/infinite_compressor_ready"
+    }
+  }
+}

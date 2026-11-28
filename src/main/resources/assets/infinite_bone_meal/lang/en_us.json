@@ -1,0 +1,7 @@
+{
+  "item.infinite_bone_meal.infinite_bone_meal": "Infinite Bone Meal",
+  "block.infinite_bone_meal.nether_star_block": "Nether Star Block",
+  "block.infinite_bone_meal.infinite_compressor": "Infinite Compressor",
+  "message.infinite_bone_meal.started": "Compression started (72000 ticks)",
+  "message.infinite_bone_meal.progress": "Compressing... %s%% - %s left"
+}

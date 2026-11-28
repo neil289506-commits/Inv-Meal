@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "infinite_bone_meal:item/infinite_bone_meal"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "minecraft:obsidian",
+    "I": "minecraft:iron_block",
+    "S": "minecraft:nether_star"
+  },
+  "pattern": [
+    "OIO",
+    "ISI",
+    "OIO"
+  ],
+  "result": {
+    "id": "infinite_bone_meal:infinite_compressor",
+    "count": 1
+  }
+}

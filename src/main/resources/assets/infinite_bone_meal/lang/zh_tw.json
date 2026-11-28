@@ -1,0 +1,7 @@
+{
+  "item.infinite_bone_meal.infinite_bone_meal": "無限骨粉",
+  "block.infinite_bone_meal.nether_star_block": "地獄之星方塊",
+  "block.infinite_bone_meal.infinite_compressor": "無限壓縮機",
+  "message.infinite_bone_meal.started": "開始壓縮（72000 遊戲刻）",
+  "message.infinite_bone_meal.progress": "壓縮中… %s%%，剩餘 %s"
+}

@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "infinite_bone_meal",
+	"version": "${version}",
+	"name": "Infinite Bone Meal",
+	"description": "Compress 9 Nether Stars into a Nether Star Block, run it through the Infinite Compressor for 72000 ticks, and get a Bone Meal that never runs out.",
+	"authors": [
+		"Neil"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/infinite_bone_meal/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.neil.infinitebonemeal.InfiniteBoneMeal"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
