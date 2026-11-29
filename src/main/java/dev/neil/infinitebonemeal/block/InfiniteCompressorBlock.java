@@ -1,6 +1,5 @@
 package dev.neil.infinitebonemeal.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -35,16 +34,9 @@ public class InfiniteCompressorBlock extends BaseEntityBlock {
 
 	public static final IntegerProperty PHASE = IntegerProperty.create("phase", PHASE_IDLE, PHASE_READY);
 
-	public static final MapCodec<InfiniteCompressorBlock> CODEC = simpleCodec(InfiniteCompressorBlock::new);
-
 	public InfiniteCompressorBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(PHASE, PHASE_IDLE));
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
 	}
 
 	@Override
