@@ -1,4 +1,4 @@
-# Infinite Bone Meal（無限骨粉）— Fabric 26.2
+# Infinite Bone Meal（無限骨粉）— Fabric 26.3
 
 ## 功能
 1. 9 個地獄之星 → 合成 **地獄之星方塊**（3x3）。方塊也能 1 → 9 還原。
