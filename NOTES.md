@@ -5,7 +5,8 @@
 2. 地獄之星方塊 **右鍵無限壓縮機** 開始（消耗 1 個，創造模式不消耗）。
 3. 經過 **72000 遊戲刻**（只在區塊載入時計時，存檔後會續算）→ 機器變綠光；再右鍵取出 **無限骨粉**。
 4. 無限骨粉：手動施肥、發射器不會被消耗；合成時會被消耗。
-5. 機器運作中右鍵（空手或拿別的東西）→ 顯示進度與剩餘時間。挖掉機器會退回內容物。
+5. **花朵複製**：對一格高的小花（`#minecraft:small_flowers`）使用骨粉會掉出一朵相同的花，就像兩格高的花一樣。手持：原版骨粉（照常消耗）與無限骨粉；發射器：只有無限骨粉（原版發射器不會，需要 Mixin）。
+6. 機器運作中右鍵（空手或拿別的東西）→ 顯示進度與剩餘時間。挖掉機器會退回內容物。
 
 ## 建置
 ```
@@ -28,6 +29,7 @@
 | Item 註冊（`Item.Properties.setId(ResourceKey)`、`Registry.register`） | docs.fabricmc.net/26.2/develop/items/first-item |
 | Block + BlockItem 註冊（`useBlockDescriptionPrefix().setId`） | docs.fabricmc.net/26.2/develop/blocks/first-block |
 | BlockEntity、`FabricBlockEntityTypeBuilder`、`useWithoutItem`、`saveAdditional/loadAdditional`（`ValueOutput/ValueInput`、`getIntOr`）、`createTickerHelper`、`Block.UPDATE_ALL` | docs.fabricmc.net/26.2/develop/blocks/block-entities |
+| `UseBlockCallback`（`interact(Player, Level, InteractionHand, BlockHitResult)` → `InteractionResult`） | maven.fabricmc.net/docs/fabric-api-0.152.1+26.2 |
 | `CreativeModeTabEvents.modifyOutputEvent` | maven.fabricmc.net/docs/fabric-api-0.152.1+26.2 |
 
 ## 尚未能驗證的 API（我的環境無法連到 Mojang/Fabric Maven，沒辦法實際編譯）
@@ -37,7 +39,8 @@
 3. `Block#playerWillDestroy(Level, BlockPos, BlockState, Player)`
 4. `Player#sendOverlayMessage`（官方範例只在客戶端呼叫；我在伺服端呼叫）
 5. `FabricBlockEntityTypeBuilder` 的 import 路徑（`...object.builder.v1.block.entity`）
-6. `Identifier.fromNamespaceAndPath`
+6. `BlockTags.SMALL_FLOWERS`、`Block.popResource(Level, BlockPos, ItemStack)`、`Level.levelEvent`
+7. `Identifier.fromNamespaceAndPath`
 
 ## 我自己做的決定（可以改）
 - 合成會消耗無限骨粉（你指定）。

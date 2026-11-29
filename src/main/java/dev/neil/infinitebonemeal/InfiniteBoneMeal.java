@@ -23,6 +23,7 @@ public class InfiniteBoneMeal implements ModInitializer {
 		ModItems.initialize();
 		ModBlockEntities.initialize();
 		ModDispenserBehaviors.initialize();
+		FlowerDuplication.initialize();
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
 				.register(tab -> tab.accept(ModItems.INFINITE_BONE_MEAL));
