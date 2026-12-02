@@ -44,10 +44,23 @@ jobs:
           set +e
           OUT=probe-out.txt
           : > $OUT
-          JAR=""
-          for j in $(find ~/.gradle -name '*.jar' -size +5M 2>/dev/null); do
-            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/gametest/framework/GameTestHelper.class"; then JAR="$j"; break; fi
-          done
+          cat > find_jar.py <<'PYEOF'
+          import os, sys, zipfile
+          want = sys.argv[1]
+          roots = [os.path.expanduser("~/.gradle"), os.environ.get("GRADLE_USER_HOME", ""), os.path.join(os.getcwd(), ".gradle"), os.path.join(os.getcwd(), "build")]
+          for root in roots:
+              if not root or not os.path.isdir(root): continue
+              for d, _, fs in os.walk(root):
+                  for f in fs:
+                      if f.endswith(".jar") and "sources" not in f:
+                          p = os.path.join(d, f)
+                          try:
+                              if os.path.getsize(p) < 100000: continue
+                              with zipfile.ZipFile(p) as z:
+                                  if want in z.namelist(): print(p); sys.exit(0)
+                          except Exception: pass
+          PYEOF
+          JAR=$(python3 find_jar.py net/minecraft/gametest/framework/GameTestHelper.class)
           echo "jar=$JAR" >> $OUT
           dump() { echo "" >> $OUT; echo "##### $1" >> $OUT; javap -cp "$JAR" -public "$1" 2>&1 | grep -E "$2" | sed 's/^  *//' >> $OUT; }
           dump net.minecraft.gametest.framework.GameTestHelper "Player|setBlock|getBlockState|getBlockEntity|absolutePos|relativePos|getLevel|succeed|fail|assert|useBlock|spawnItem|runAfterDelay|startSequence|getEntities|findEntities"
@@ -59,9 +72,12 @@ jobs:
           dump net.minecraft.world.item.ItemStack "copyWithCount|isEmpty|^public .*(ItemStack\\(|getCount)"
           dump net.minecraft.world.level.block.entity.BlockEntity "getBlockState|setChanged|getLevel"
           dump net.minecraft.world.entity.item.ItemEntity "getItem"
-          echo "== loom classes with GameTest in fabric api jar ==" >> $OUT
-          for j in $(find ~/.gradle -name 'fabric-gametest-api*.jar' 2>/dev/null | head -2); do unzip -l "$j" | grep -E "\\.class" | awk '{print $4}' | head -40 >> $OUT; done
-          for j in $(find ~/.gradle -name 'fabric-entity-events*.jar' 2>/dev/null | head -1); do unzip -l "$j" | grep -i FakePlayer >> $OUT; done
+          echo "== gametest api classes ==" >> $OUT
+          GJ=$(python3 find_jar.py net/fabricmc/fabric/api/gametest/v1/GameTest.class)
+          echo "gametest jar=$GJ" >> $OUT
+          [ -n "$GJ" ] && javap -cp "$GJ" -public net.fabricmc.fabric.api.gametest.v1.GameTest net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker >> $OUT 2>&1
+          FJ=$(python3 find_jar.py net/fabricmc/fabric/api/entity/FakePlayer.class); echo "FakePlayer jar=$FJ" >> $OUT
+          [ -n "$FJ" ] && javap -cp "$FJ" -public net.fabricmc.fabric.api.entity.FakePlayer >> $OUT 2>&1
           git config user.name "probe"; git config user.email "probe@users.noreply.github.com"
           git checkout -q --orphan probe-result && git rm -rf -q . >/dev/null 2>&1
           git add -f probe-out.txt && git commit -q -m "probe output" && git push -q -f origin probe-result
