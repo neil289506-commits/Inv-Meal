@@ -18,6 +18,18 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "infinite_bone_meal_test"
+		enableGameTests = true
+		// Client game tests need a GPU / virtual display; server game tests are enough for this mod's logic.
+		enableClientGameTests = false
+		// Required to launch the dedicated test server (see https://aka.ms/MinecraftEULA).
+		eula = true
+	}
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version

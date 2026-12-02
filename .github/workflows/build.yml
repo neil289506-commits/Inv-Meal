@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -33,6 +36,18 @@ jobs:
           [ -n "$warns" ] && echo "::warning title=Compiler warnings::$warns"
           if [ "$status" -ne 0 ]; then echo "::error title=Gradle build failed::$errs"; fi
           exit $status
+
+      - name: Publish build log
+        if: always() && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set +e
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          cp build.log /tmp/build.log
+          ls build/reports build/test-results 2>/dev/null | head -20 > /tmp/reports.txt
+          git checkout -q --orphan ci-log-$(echo "$GITHUB_REF_NAME" | tr '/' '-') && git rm -rf -q . >/dev/null 2>&1
+          cp /tmp/build.log build.log; cp /tmp/reports.txt reports.txt
+          git add -f build.log reports.txt && git commit -q -m "build log for ${GITHUB_SHA}" && git push -q -f origin HEAD
 
       - name: Upload mod jars
         uses: actions/upload-artifact@v6
