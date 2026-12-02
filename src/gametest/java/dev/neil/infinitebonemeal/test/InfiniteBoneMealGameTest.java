@@ -18,9 +18,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -43,6 +43,19 @@ import net.minecraft.world.phys.Vec3;
  * Positions passed to GameTestHelper are relative to the (empty, 8x8x8) test structure.
  */
 public class InfiniteBoneMealGameTest {
+	/**
+	 * A mock player that is really connected (the mod sends overlay messages to the player, which needs a connection)
+	 * and is in survival mode (so item consumption is tested for real).
+	 * makeMockServerPlayerInLevel() is the only connected mock player that exists on every target version (26.1 - 26.3);
+	 * it is deprecated for removal on 26.2+, hence the suppression.
+	 */
+	@SuppressWarnings("removal")
+	private static ServerPlayer survivalPlayer(GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		return player;
+	}
+
 	private static BlockHitResult hit(GameTestHelper helper, BlockPos rel) {
 		BlockPos abs = helper.absolutePos(rel);
 		return new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
@@ -130,7 +143,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos abs = helper.absolutePos(rel);
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(rel, ModBlocks.INFINITE_COMPRESSOR);
-		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		ServerPlayer player = survivalPlayer(helper);
 		BlockHitResult hit = hit(helper, rel);
 
 		// Idle + empty hand: the click must fall through.
@@ -176,7 +189,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos abs = helper.absolutePos(rel);
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(rel, ModBlocks.INFINITE_COMPRESSOR);
-		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		ServerPlayer player = survivalPlayer(helper);
 
 		InfiniteCompressorBlockEntity be = helper.getBlockEntity(rel, InfiniteCompressorBlockEntity.class);
 		be.start(level, abs, helper.getBlockState(rel));
@@ -192,7 +205,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos wheat = new BlockPos(1, 2, 1);
 		helper.setBlock(farmland, Blocks.FARMLAND);
 		helper.setBlock(wheat, Blocks.WHEAT);
-		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		ServerPlayer player = survivalPlayer(helper);
 
 		ItemStack meal = new ItemStack(ModItems.INFINITE_BONE_MEAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, meal);
@@ -208,7 +221,7 @@ public class InfiniteBoneMealGameTest {
 	public void boneMealDuplicatesSmallFlowers(GameTestHelper helper) {
 		BlockPos flower = new BlockPos(1, 1, 1);
 		helper.setBlock(flower, Blocks.DANDELION);
-		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		ServerPlayer player = survivalPlayer(helper);
 		ServerLevel level = helper.getLevel();
 
 		// Vanilla bone meal: duplicates and is consumed.
