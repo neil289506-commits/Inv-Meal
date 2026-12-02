@@ -1,0 +1,37 @@
+jar=D:\a\.gradle\caches\fabric-loom\26.2\minecraft-client.jar
+== gametest api classes ==
+gametest jar=D:\a\.gradle\caches\modules-2\files-2.1\net.fabricmc.fabric-api\fabric-gametest-api-v1\4.0.22+4a7fa0819e\3fb91749fe4f238518d2980fdc18454016949190\fabric-gametest-api-v1-4.0.22+4a7fa0819e.jar
+Compiled from "GameTest.java"
+public interface net.fabricmc.fabric.api.gametest.v1.GameTest extends java.lang.annotation.Annotation {
+  public abstract java.lang.String environment();
+  public abstract java.lang.String structure();
+  public abstract int maxTicks();
+  public abstract int setupTicks();
+  public abstract boolean required();
+  public abstract net.minecraft.world.level.block.Rotation rotation();
+  public abstract boolean manualOnly();
+  public abstract int maxAttempts();
+  public abstract int requiredSuccesses();
+  public abstract boolean skyAccess();
+  public abstract int padding();
+}
+Compiled from "CustomTestMethodInvoker.java"
+public interface net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker {
+  public abstract void invokeTestMethod(net.minecraft.gametest.framework.GameTestHelper, java.lang.reflect.Method) throws java.lang.ReflectiveOperationException;
+}
+entries: ['net/fabricmc/fabric/mixin/gametest/StructureTemplateManagerMixin$1.class', 'net/fabricmc/fabric/mixin/gametest/StructureTemplateManagerMixin.class', 'fabric-gametest-api-v1.mixins.json', 'data/fabric-gametest-api-v1/gametest/structure/', 'data/fabric-gametest-api-v1/gametest/structure/empty.snbt']
+annotation jar=D:\a\.gradle\caches\modules-2\files-2.1\net.fabricmc.fabric-api\fabric-gametest-api-v1\4.0.22+4a7fa0819e\3fb91749fe4f238518d2980fdc18454016949190\fabric-gametest-api-v1-4.0.22+4a7fa0819e.jar
+Compiled from "GameTest.java"
+public interface net.fabricmc.fabric.api.gametest.v1.GameTest extends java.lang.annotation.Annotation {
+  public abstract java.lang.String environment();
+  public abstract java.lang.String structure();
+  public abstract int maxTicks();
+  public abstract int setupTicks();
+  public abstract boolean required();
+  public abstract net.minecraft.world.level.block.Rotation rotation();
+  public abstract boolean manualOnly();
+  public abstract int maxAttempts();
+  public abstract int requiredSuccesses();
+  public abstract boolean skyAccess();
+  public abstract int padding();
+}
