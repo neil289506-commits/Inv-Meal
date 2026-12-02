@@ -34,6 +34,25 @@ jobs:
           if [ "$status" -ne 0 ]; then echo "::error title=Gradle build failed::$errs"; fi
           exit $status
 
+      - name: API probe (javap on the real Minecraft 26.2 jar)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          JAR=""
+          for j in $(find ~/.gradle -name '*.jar' -size +5M 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/gametest/framework/GameTestHelper.class"; then JAR="$j"; break; fi
+          done
+          echo "jar=$JAR"
+          emit() { title="$1"; shift; out=$(javap -cp "$JAR" -public "$@" 2>&1 | sed 's/^  *//' | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::notice title=$title::${out:0:60000}"; }
+          dump() { cls="$1"; pat="$2"; title="$3"; out=$(javap -cp "$JAR" -public "$cls" 2>&1 | grep -E "$pat" | sed 's/^  *//' | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::notice title=$title::${out:0:60000}"; }
+          dump net.minecraft.gametest.framework.GameTestHelper "Player|setBlock|getBlockState|getBlockEntity|absolutePos|relativePos|getLevel|succeed|fail|assert|useBlock|spawnItem|runAfterDelay|startSequence|pressButton|getEntities|findEntities" "GameTestHelper"
+          dump net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase "useWithoutItem|useItemOn" "BlockStateBase.use"
+          dump net.minecraft.server.MinecraftServer "getRecipeManager|getLevel\(|overworld" "MinecraftServer"
+          dump net.minecraft.world.item.crafting.RecipeManager "byKey|getRecipeFor|recipeMap|getRecipes" "RecipeManager"
+          dump net.minecraft.world.entity.player.Player "getItemInHand|setItemInHand|getInventory|isCreative|isSpectator" "Player"
+          dump net.minecraft.core.registries.BuiltInRegistries "ITEM|BLOCK" "BuiltInRegistries"
+
       - name: Upload mod jars
         uses: actions/upload-artifact@v6
         with:
