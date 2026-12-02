@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -39,19 +42,29 @@ jobs:
         shell: bash
         run: |
           set +e
+          OUT=probe-out.txt
+          : > $OUT
           JAR=""
           for j in $(find ~/.gradle -name '*.jar' -size +5M 2>/dev/null); do
             if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/gametest/framework/GameTestHelper.class"; then JAR="$j"; break; fi
           done
-          echo "jar=$JAR"
-          emit() { title="$1"; shift; out=$(javap -cp "$JAR" -public "$@" 2>&1 | sed 's/^  *//' | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::notice title=$title::${out:0:60000}"; }
-          dump() { cls="$1"; pat="$2"; title="$3"; out=$(javap -cp "$JAR" -public "$cls" 2>&1 | grep -E "$pat" | sed 's/^  *//' | sed ':a;N;$!ba;s/\n/%0A/g'); echo "::notice title=$title::${out:0:60000}"; }
-          dump net.minecraft.gametest.framework.GameTestHelper "Player|setBlock|getBlockState|getBlockEntity|absolutePos|relativePos|getLevel|succeed|fail|assert|useBlock|spawnItem|runAfterDelay|startSequence|pressButton|getEntities|findEntities" "GameTestHelper"
-          dump net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase "useWithoutItem|useItemOn" "BlockStateBase.use"
-          dump net.minecraft.server.MinecraftServer "getRecipeManager|getLevel\(|overworld" "MinecraftServer"
-          dump net.minecraft.world.item.crafting.RecipeManager "byKey|getRecipeFor|recipeMap|getRecipes" "RecipeManager"
-          dump net.minecraft.world.entity.player.Player "getItemInHand|setItemInHand|getInventory|isCreative|isSpectator" "Player"
-          dump net.minecraft.core.registries.BuiltInRegistries "ITEM|BLOCK" "BuiltInRegistries"
+          echo "jar=$JAR" >> $OUT
+          dump() { echo "" >> $OUT; echo "##### $1" >> $OUT; javap -cp "$JAR" -public "$1" 2>&1 | grep -E "$2" | sed 's/^  *//' >> $OUT; }
+          dump net.minecraft.gametest.framework.GameTestHelper "Player|setBlock|getBlockState|getBlockEntity|absolutePos|relativePos|getLevel|succeed|fail|assert|useBlock|spawnItem|runAfterDelay|startSequence|getEntities|findEntities"
+          dump 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' "useWithoutItem|useItemOn"
+          dump net.minecraft.server.MinecraftServer "getRecipeManager|overworld|getLevel\\("
+          dump net.minecraft.world.item.crafting.RecipeManager "byKey|getRecipeFor|getRecipes"
+          dump net.minecraft.world.entity.player.Player "getItemInHand|setItemInHand|getInventory|isCreative|isSpectator"
+          dump net.minecraft.server.level.ServerPlayer "gameMode|getAbilities"
+          dump net.minecraft.world.item.ItemStack "copyWithCount|isEmpty|^public .*(ItemStack\\(|getCount)"
+          dump net.minecraft.world.level.block.entity.BlockEntity "getBlockState|setChanged|getLevel"
+          dump net.minecraft.world.entity.item.ItemEntity "getItem"
+          echo "== loom classes with GameTest in fabric api jar ==" >> $OUT
+          for j in $(find ~/.gradle -name 'fabric-gametest-api*.jar' 2>/dev/null | head -2); do unzip -l "$j" | grep -E "\\.class" | awk '{print $4}' | head -40 >> $OUT; done
+          for j in $(find ~/.gradle -name 'fabric-entity-events*.jar' 2>/dev/null | head -1); do unzip -l "$j" | grep -i FakePlayer >> $OUT; done
+          git config user.name "probe"; git config user.email "probe@users.noreply.github.com"
+          git checkout -q --orphan probe-result && git rm -rf -q . >/dev/null 2>&1
+          git add -f probe-out.txt && git commit -q -m "probe output" && git push -q -f origin probe-result
 
       - name: Upload mod jars
         uses: actions/upload-artifact@v6
