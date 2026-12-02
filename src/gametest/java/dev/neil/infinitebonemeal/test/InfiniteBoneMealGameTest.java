@@ -18,9 +18,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -29,6 +29,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
@@ -129,7 +130,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos abs = helper.absolutePos(rel);
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(rel, ModBlocks.INFINITE_COMPRESSOR);
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		BlockHitResult hit = hit(helper, rel);
 
 		// Idle + empty hand: the click must fall through.
@@ -143,8 +144,8 @@ public class InfiniteBoneMealGameTest {
 		InteractionResult insert = helper.getBlockState(rel).useWithoutItem(level, player, hit);
 		helper.assertTrue(insert.consumesAction(), "inserting a nether star block should succeed");
 		helper.assertBlockProperty(rel, InfiniteCompressorBlock.PHASE, InfiniteCompressorBlock.PHASE_WORKING);
-		helper.assertTrue(player.isCreative() || player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
-				"the nether star block should have been consumed in survival");
+		helper.assertTrue(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty(),
+				"the nether star block should have been consumed (survival mock player)");
 
 		// Clicking while working only shows progress.
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -175,7 +176,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos abs = helper.absolutePos(rel);
 		ServerLevel level = helper.getLevel();
 		helper.setBlock(rel, ModBlocks.INFINITE_COMPRESSOR);
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
 
 		InfiniteCompressorBlockEntity be = helper.getBlockEntity(rel, InfiniteCompressorBlockEntity.class);
 		be.start(level, abs, helper.getBlockState(rel));
@@ -191,7 +192,7 @@ public class InfiniteBoneMealGameTest {
 		BlockPos wheat = new BlockPos(1, 2, 1);
 		helper.setBlock(farmland, Blocks.FARMLAND);
 		helper.setBlock(wheat, Blocks.WHEAT);
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
 
 		ItemStack meal = new ItemStack(ModItems.INFINITE_BONE_MEAL);
 		player.setItemInHand(InteractionHand.MAIN_HAND, meal);
@@ -207,7 +208,7 @@ public class InfiniteBoneMealGameTest {
 	public void boneMealDuplicatesSmallFlowers(GameTestHelper helper) {
 		BlockPos flower = new BlockPos(1, 1, 1);
 		helper.setBlock(flower, Blocks.DANDELION);
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		ServerLevel level = helper.getLevel();
 
 		// Vanilla bone meal: duplicates and is consumed.
@@ -215,7 +216,7 @@ public class InfiniteBoneMealGameTest {
 		player.setItemInHand(InteractionHand.MAIN_HAND, vanilla);
 		InteractionResult first = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit(helper, flower));
 		helper.assertTrue(first.consumesAction(), "vanilla bone meal on a dandelion should be handled");
-		helper.assertTrue(player.isCreative() || vanilla.getCount() == 1, "vanilla bone meal should lose exactly 1, count=" + vanilla.getCount());
+		helper.assertTrue(vanilla.getCount() == 1, "vanilla bone meal should lose exactly 1, count=" + vanilla.getCount());
 
 		// Infinite bone meal: duplicates and is NOT consumed.
 		ItemStack infinite = new ItemStack(ModItems.INFINITE_BONE_MEAL);
