@@ -55,7 +55,7 @@ jobs:
                       if f.endswith(".jar") and "sources" not in f:
                           p = os.path.join(d, f)
                           try:
-                              if os.path.getsize(p) < 100000: continue
+                              if os.path.getsize(p) < 1000: continue
                               with zipfile.ZipFile(p) as z:
                                   if want in z.namelist(): print(p); sys.exit(0)
                           except Exception: pass
@@ -63,29 +63,29 @@ jobs:
           JAR=$(python3 find_jar.py net/minecraft/gametest/framework/GameTestHelper.class)
           echo "jar=$JAR" >> $OUT
           dump() { echo "" >> $OUT; echo "##### $1" >> $OUT; javap -cp "$JAR" -public "$1" 2>&1 | grep -E "$2" | sed 's/^  *//' >> $OUT; }
-          dump net.minecraft.world.item.crafting.RecipeManager "getRecipeFor"
-          dump net.minecraft.world.item.crafting.Recipe "assemble|getType|placementInfo"
-          dump net.minecraft.world.item.crafting.CraftingRecipe "assemble|matches"
-          dump net.minecraft.world.item.crafting.CraftingInput "of|ofPositioned|CraftingInput"
-          dump net.minecraft.world.item.crafting.RecipeType "CRAFTING"
-          dump net.minecraft.world.item.context.UseOnContext "UseOnContext\\("
-          dump net.minecraft.world.InteractionResult "consumesAction|SUCCESS|PASS"
-          dump net.minecraft.world.entity.LivingEntity "ItemInHand"
-          dump net.minecraft.world.level.block.entity.DispenserBlockEntity "setItem|getItem|DispenserBlockEntity"
-          dump net.minecraft.world.level.block.DispenserBlock "FACING|dispenseFrom"
-          dump net.minecraft.world.level.block.state.properties.BlockStateProperties "AGE_7"
-          dump net.minecraft.world.phys.BlockHitResult "BlockHitResult\\("
-          dump net.minecraft.world.phys.Vec3 "atCenterOf"
-          dump net.minecraft.core.registries.Registries "RECIPE"
-          dump net.minecraft.world.level.Level "getServer|getGameTime"
-          dump net.minecraft.world.level.block.Blocks "REDSTONE_BLOCK|DANDELION|FARMLAND|WHEAT|DISPENSER|NETHER_STAR"
-          dump net.minecraft.world.item.Items "NETHER_STAR|BONE_MEAL|DANDELION"
           echo "== gametest api classes ==" >> $OUT
           GJ=$(python3 find_jar.py net/fabricmc/fabric/api/gametest/v1/GameTest.class)
           echo "gametest jar=$GJ" >> $OUT
           [ -n "$GJ" ] && javap -cp "$GJ" -public net.fabricmc.fabric.api.gametest.v1.GameTest net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker >> $OUT 2>&1
-          FJ=$(python3 find_jar.py net/fabricmc/fabric/api/entity/FakePlayer.class); echo "FakePlayer jar=$FJ" >> $OUT
-          [ -n "$FJ" ] && javap -cp "$FJ" -public net.fabricmc.fabric.api.entity.FakePlayer >> $OUT 2>&1
+          cat > structinfo.py <<'PYEOF'
+          import sys, zipfile, gzip, struct, re
+          jar = sys.argv[1]
+          with zipfile.ZipFile(jar) as z:
+              names = [n for n in z.namelist() if "structure" in n.lower() or "gametest" in n.lower() and n.endswith((".nbt", ".snbt", ".json"))]
+              print("entries:", names[:30])
+              for n in names:
+                  if n.endswith("empty.nbt"):
+                      raw = gzip.decompress(z.read(n))
+                      i = raw.find(b"size")
+                      print(n, "bytes", len(raw), "size tag idx", i)
+                      if i >= 0:
+                          t, ln = raw[i+4], struct.unpack(">i", raw[i+5:i+9])[0]
+                          print("list type", t, "len", ln, "values", struct.unpack(">iii", raw[i+9:i+21]))
+          PYEOF
+          [ -n "$GJ" ] && python3 structinfo.py "$GJ" >> $OUT 2>&1
+          ANN=$(python3 find_jar.py net/fabricmc/fabric/api/gametest/v1/GameTest.class)
+          echo "annotation jar=$ANN" >> $OUT
+          [ -n "$ANN" ] && javap -cp "$ANN" -public net.fabricmc.fabric.api.gametest.v1.GameTest >> $OUT 2>&1
           git config user.name "probe"; git config user.email "probe@users.noreply.github.com"
           git checkout -q --orphan probe-result && git rm -rf -q . >/dev/null 2>&1
           git add -f probe-out.txt && git commit -q -m "probe output" && git push -q -f origin probe-result
