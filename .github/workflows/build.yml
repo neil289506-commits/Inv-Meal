@@ -63,15 +63,23 @@ jobs:
           JAR=$(python3 find_jar.py net/minecraft/gametest/framework/GameTestHelper.class)
           echo "jar=$JAR" >> $OUT
           dump() { echo "" >> $OUT; echo "##### $1" >> $OUT; javap -cp "$JAR" -public "$1" 2>&1 | grep -E "$2" | sed 's/^  *//' >> $OUT; }
-          dump net.minecraft.gametest.framework.GameTestHelper "Player|setBlock|getBlockState|getBlockEntity|absolutePos|relativePos|getLevel|succeed|fail|assert|useBlock|spawnItem|runAfterDelay|startSequence|getEntities|findEntities"
-          dump 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' "useWithoutItem|useItemOn"
-          dump net.minecraft.server.MinecraftServer "getRecipeManager|overworld|getLevel\\("
-          dump net.minecraft.world.item.crafting.RecipeManager "byKey|getRecipeFor|getRecipes"
-          dump net.minecraft.world.entity.player.Player "getItemInHand|setItemInHand|getInventory|isCreative|isSpectator"
-          dump net.minecraft.server.level.ServerPlayer "gameMode|getAbilities"
-          dump net.minecraft.world.item.ItemStack "copyWithCount|isEmpty|^public .*(ItemStack\\(|getCount)"
-          dump net.minecraft.world.level.block.entity.BlockEntity "getBlockState|setChanged|getLevel"
-          dump net.minecraft.world.entity.item.ItemEntity "getItem"
+          dump net.minecraft.world.item.crafting.RecipeManager "getRecipeFor"
+          dump net.minecraft.world.item.crafting.Recipe "assemble|getType|placementInfo"
+          dump net.minecraft.world.item.crafting.CraftingRecipe "assemble|matches"
+          dump net.minecraft.world.item.crafting.CraftingInput "of|ofPositioned|CraftingInput"
+          dump net.minecraft.world.item.crafting.RecipeType "CRAFTING"
+          dump net.minecraft.world.item.context.UseOnContext "UseOnContext\\("
+          dump net.minecraft.world.InteractionResult "consumesAction|SUCCESS|PASS"
+          dump net.minecraft.world.entity.LivingEntity "ItemInHand"
+          dump net.minecraft.world.level.block.entity.DispenserBlockEntity "setItem|getItem|DispenserBlockEntity"
+          dump net.minecraft.world.level.block.DispenserBlock "FACING|dispenseFrom"
+          dump net.minecraft.world.level.block.state.properties.BlockStateProperties "AGE_7"
+          dump net.minecraft.world.phys.BlockHitResult "BlockHitResult\\("
+          dump net.minecraft.world.phys.Vec3 "atCenterOf"
+          dump net.minecraft.core.registries.Registries "RECIPE"
+          dump net.minecraft.world.level.Level "getServer|getGameTime"
+          dump net.minecraft.world.level.block.Blocks "REDSTONE_BLOCK|DANDELION|FARMLAND|WHEAT|DISPENSER|NETHER_STAR"
+          dump net.minecraft.world.item.Items "NETHER_STAR|BONE_MEAL|DANDELION"
           echo "== gametest api classes ==" >> $OUT
           GJ=$(python3 find_jar.py net/fabricmc/fabric/api/gametest/v1/GameTest.class)
           echo "gametest jar=$GJ" >> $OUT
